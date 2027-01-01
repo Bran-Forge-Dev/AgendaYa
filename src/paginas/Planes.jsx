@@ -5,7 +5,7 @@ import Pie from '../componentes/Pie'
 
 // Canal de ventas: WhatsApp. Soporte: correo (footer).
 const WHATSAPP = '528137385521'
-const SOPORTE = 'hola@branforgedev.com'
+const SOPORTE = 'contacto@branforgedev.com'
 
 const FEATURES = [
   'Página pública de reservas con tu link y QR',
