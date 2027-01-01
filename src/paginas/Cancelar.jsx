@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { CalendarDays, CalendarX, Check, Link as LinkIcon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { fechaLegible, horaLegible } from '../lib/tiempo'
 import ModalConfirmar from '../componentes/ModalConfirmar'
+import Topbar from '../componentes/Topbar'
+import Pie from '../componentes/Pie'
+import Vacio from '../componentes/Vacio'
 
 function Cancelar() {
   const { token } = useParams()
@@ -45,59 +49,78 @@ function Cancelar() {
 
   if (estado === 'no_encontrada') {
     return (
-      <main className="pagina centrado">
-        <h1>Liga no válida</h1>
-        <p className="subtitulo">
-          Esta liga de cancelación no existe o ya no está disponible.
-        </p>
-      </main>
+      <>
+        <Topbar />
+        <main className="pagina centrado">
+          <Vacio
+            icono={LinkIcon}
+            texto="Esta liga de cancelación no existe o ya no está disponible."
+          />
+        </main>
+        <Pie />
+      </>
     )
   }
 
   if (estado === 'cancelada') {
     return (
-      <main className="pagina">
-        <div className="tarjeta confirmacion">
-          <div className="palomita">✓</div>
-          <h1>Cita cancelada</h1>
-          <p className="subtitulo">
-            Tu cita en {cita.negocio} fue cancelada y el horario quedó libre.
-          </p>
-        </div>
-      </main>
+      <>
+        <Topbar />
+        <main className="pagina">
+          <div className="tarjeta confirmacion">
+            <div className="palomita">
+              <Check size={26} strokeWidth={3} />
+            </div>
+            <h1>Cita cancelada</h1>
+            <p className="subtitulo">
+              Tu cita en {cita.negocio} fue cancelada y el horario quedó
+              libre.
+            </p>
+          </div>
+        </main>
+        <Pie />
+      </>
     )
   }
 
   if (estado === 'no_cancelable' || (estado === 'lista' && !cita.cancelable)) {
     return (
-      <main className="pagina centrado">
-        <h1>Esta cita ya no se puede cancelar</h1>
-        <p className="subtitulo">
-          Ya fue cancelada, ya pasó o cambió de estado. Si necesitas ayuda,
-          contacta directamente a {cita.negocio}.
-        </p>
-      </main>
+      <>
+        <Topbar />
+        <main className="pagina centrado">
+          <Vacio
+            icono={CalendarX}
+            texto={`Esta cita ya no se puede cancelar: ya fue cancelada, ya pasó o cambió de estado. Si necesitas ayuda, contacta a ${cita.negocio}.`}
+          />
+        </main>
+        <Pie />
+      </>
     )
   }
 
   return (
-    <main className="pagina">
-      <div className="tarjeta">
-        <h1>Cancelar cita</h1>
-        <p className="subtitulo">
-          Vas a cancelar tu cita en <strong>{cita.negocio}</strong>:
-        </p>
-        <p className="resumen-chip">
-          {cita.servicio} · {fechaLegible(cita.inicia_en, cita.zona_horaria)} ·{' '}
-          {horaLegible(cita.inicia_en, cita.zona_horaria)}
-        </p>
-        <button
-          className="boton-peligro boton-bloque"
-          onClick={() => setConfirmando(true)}
-        >
-          Cancelar mi cita
-        </button>
-      </div>
+    <>
+      <Topbar />
+      <main className="pagina">
+        <div className="tarjeta">
+          <h1>Cancelar cita</h1>
+          <p className="subtitulo">
+            Vas a cancelar tu cita en <strong>{cita.negocio}</strong>:
+          </p>
+          <p className="resumen-chip">
+            <CalendarDays size={14} /> {cita.servicio} ·{' '}
+            {fechaLegible(cita.inicia_en, cita.zona_horaria)} ·{' '}
+            {horaLegible(cita.inicia_en, cita.zona_horaria)}
+          </p>
+          <button
+            className="boton-peligro boton-bloque"
+            onClick={() => setConfirmando(true)}
+          >
+            Cancelar mi cita
+          </button>
+        </div>
+      </main>
+      <Pie />
 
       {confirmando && (
         <ModalConfirmar
@@ -110,7 +133,7 @@ function Cancelar() {
           onCerrar={() => setConfirmando(false)}
         />
       )}
-    </main>
+    </>
   )
 }
 

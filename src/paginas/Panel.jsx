@@ -1,10 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import {
+  CalendarDays,
+  CalendarOff,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Phone,
+  Settings,
+  User,
+} from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { tieneAccesoAgendaya } from '../lib/sesion'
 import { fechaHoraEnZona, horaLegible } from '../lib/tiempo'
 import ModalConfirmar from '../componentes/ModalConfirmar'
 import EnlacePublico from '../componentes/EnlacePublico'
+import Topbar from '../componentes/Topbar'
+import Pie from '../componentes/Pie'
+import Vacio from '../componentes/Vacio'
 
 const DIAS = [
   'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado',
@@ -21,10 +35,10 @@ function Panel() {
   const [negocio, setNegocio] = useState(null)
   const [estado, setEstado] = useState('cargando')
 
-  const [mes, setMes] = useState('') // 'YYYY-MM' del negocio
+  const [mes, setMes] = useState('')
   const [hoy, setHoy] = useState('')
   const [ahora, setAhora] = useState('')
-  const [diaSel, setDiaSel] = useState('') // 'YYYY-MM-DD'
+  const [diaSel, setDiaSel] = useState('')
   const [citasMes, setCitasMes] = useState([])
   const [cancelando, setCancelando] = useState(null)
   const [ocupadoModal, setOcupadoModal] = useState(false)
@@ -39,7 +53,9 @@ function Panel() {
 
     const { data } = await supabase
       .from('res_citas')
-      .select('id, fecha_local, inicia_en, termina_en, cliente_nombre, cliente_telefono, estado, res_servicios(nombre)')
+      .select(
+        'id, fecha_local, inicia_en, termina_en, cliente_nombre, cliente_telefono, estado, res_servicios(nombre)'
+      )
       .eq('negocio_id', negocioId)
       .gte('fecha_local', inicio)
       .lt('fecha_local', fin)
@@ -125,9 +141,6 @@ function Panel() {
   if (estado === 'error') {
     return <main className="pagina centrado">No se pudo cargar tu negocio.</main>
   }
-  if (estado === 'sin_negocio') {
-    return <main className="pagina centrado">Redirigiendo…</main>
-  }
 
   // ----- Calendario del mes visible -----
   const [anioMes, numMes] = mes.split('-').map(Number)
@@ -149,142 +162,184 @@ function Panel() {
   const [yD, mD, dD] = diaSel.split('-').map(Number)
   const tituloDia = `${DIAS[new Date(yD, mD - 1, dD).getDay()]} ${dD} de ${MESES[mD - 1]}`
 
+  const proximas = citasMes.filter(
+    (c) => c.estado === 'confirmada' && c.inicia_en > ahora
+  )
+  const canceladasMes = citasMes.filter((c) => c.estado === 'cancelada')
+
   return (
-    <main className="pagina pagina-panel">
-      <header className="panel-cabecera">
-        <div>
-          <h1>{negocio.nombre}</h1>
-          <p className="subtitulo">Sesión: {usuario.email}</p>
-          <div className="panel-acciones">
-            <Link className="boton-secundario" to={`/agendar/${negocio.slug}`}>
-              Ver página pública
-            </Link>
-            <Link className="boton-secundario" to="/panel/configuracion">
-              Configuración
-            </Link>
-          </div>
-        </div>
+    <>
+      <Topbar>
+        <Link className="boton-secundario" to="/panel/configuracion">
+          <Settings size={15} /> Configuración
+        </Link>
         <button onClick={salir}>Cerrar sesión</button>
-      </header>
+      </Topbar>
 
-      <EnlacePublico slug={negocio.slug} />
+      <main className="pagina pagina-panel">
+        <header className="panel-cabecera">
+          <div>
+            <h1>{negocio.nombre}</h1>
+            <p className="subtitulo">
+              {usuario.email} ·{' '}
+              <Link to={`/agendar/${negocio.slug}`}>Ver página pública</Link>
+            </p>
+          </div>
+        </header>
 
-      <div className="panel-grid">
-        <section className="tarjeta calendario">
-          <div className="tarjeta-cabecera">
-            <h2>
-              {MESES[numMes - 1]} {anioMes}
-            </h2>
-            <div className="nav-mes">
-              <button className="enlace" onClick={() => cambiarMes(-1)}>
-                ←
-              </button>
-              <button className="enlace" onClick={() => cambiarMes(1)}>
-                →
-              </button>
+        <div className="stats">
+          <div className="stat">
+            <span className="icono-stat acento">
+              <CalendarDays size={18} />
+            </span>
+            <div>
+              <div className="numero">
+                {citasMes.filter(
+                  (c) => c.fecha_local === hoy && c.estado === 'confirmada'
+                ).length}
+              </div>
+              <div className="etiqueta">Citas hoy</div>
             </div>
           </div>
-          <div className="cal-grid">
-            {DIAS_CORTOS.map((d) => (
-              <span key={d} className="cal-dow">
-                {d}
-              </span>
-            ))}
-            {celdas.map((dia, i) =>
-              dia === null ? (
-                <span key={`v${i}`} />
-              ) : (
-                <button
-                  key={dia}
-                  className={[
-                    'cal-dia',
-                    conteoPorDia[
-                      `${mes}-${String(dia).padStart(2, '0')}`
-                    ]
-                      ? 'con-citas'
-                      : '',
-                    `${mes}-${String(dia).padStart(2, '0')}` === hoy
-                      ? 'hoy'
-                      : '',
-                    `${mes}-${String(dia).padStart(2, '0')}` === diaSel
-                      ? 'sel'
-                      : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  onClick={() =>
-                    setDiaSel(`${mes}-${String(dia).padStart(2, '0')}`)
-                  }
-                >
-                  {dia}
-                  {conteoPorDia[`${mes}-${String(dia).padStart(2, '0')}`] && (
-                    <span className="punto" />
-                  )}
-                </button>
-              )
-            )}
+          <div className="stat">
+            <span className="icono-stat ok">
+              <Check size={18} />
+            </span>
+            <div>
+              <div className="numero">{proximas.length}</div>
+              <div className="etiqueta">Próximas</div>
+            </div>
           </div>
-        </section>
+          <div className="stat">
+            <span className="icono-stat error">
+              <CalendarOff size={18} />
+            </span>
+            <div>
+              <div className="numero">{canceladasMes.length}</div>
+              <div className="etiqueta">Canceladas este mes</div>
+            </div>
+          </div>
+        </div>
 
-        <section className="tarjeta">
-          <h2>{tituloDia}</h2>
-          {citasDelDia.length === 0 ? (
-            <p className="subtitulo">Sin citas este día.</p>
-          ) : (
-            <ul className="lista-servicios">
-              {citasDelDia.map((c) => (
-                <li key={c.id} className="cita">
-                  <div>
-                    <strong>{c.cliente_nombre}</strong>
-                    <span className="subtitulo">
-                      {' '}
-                      · {c.res_servicios?.nombre}
-                    </span>
-                    <br />
-                    <span className="subtitulo">
-                      {horaLegible(c.inicia_en, negocio.zona_horaria)}–
-                      {horaLegible(c.termina_en, negocio.zona_horaria)} ·{' '}
-                      {c.cliente_telefono}
-                    </span>
-                  </div>
-                  <div className="cita-acciones">
-                    <span className={`estado estado-${c.estado}`}>
-                      {c.estado.replace('_', ' ')}
-                    </span>
-                    {c.estado === 'confirmada' && (
-                      <>
-                        {new Date(c.inicia_en).getTime() <=
-                          new Date(ahora).getTime() && (
-                          <>
-                            <button
-                              className="enlace"
-                              onClick={() => marcarEstado(c, 'completada')}
-                            >
-                              Completada
-                            </button>
-                            <button
-                              className="enlace"
-                              onClick={() => marcarEstado(c, 'no_asistio')}
-                            >
-                              No asistió
-                            </button>
-                          </>
-                        )}
-                        <button
-                          className="enlace peligro"
-                          onClick={() => setCancelando(c)}
-                        >
-                          Cancelar
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </li>
+        <EnlacePublico slug={negocio.slug} />
+
+        <div className="panel-grid">
+          <section className="tarjeta calendario">
+            <div className="tarjeta-cabecera">
+              <h2>
+                {MESES[numMes - 1]} {anioMes}
+              </h2>
+              <div className="nav-mes">
+                <button className="enlace" onClick={() => cambiarMes(-1)}>
+                  <ChevronLeft size={18} />
+                </button>
+                <button className="enlace" onClick={() => cambiarMes(1)}>
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="cal-grid">
+              {DIAS_CORTOS.map((d) => (
+                <span key={d} className="cal-dow">
+                  {d}
+                </span>
               ))}
-            </ul>
-          )}
-        </section>
-      </div>
+              {celdas.map((dia, i) =>
+                dia === null ? (
+                  <span key={`v${i}`} />
+                ) : (
+                  <button
+                    key={dia}
+                    className={[
+                      'cal-dia',
+                      conteoPorDia[`${mes}-${String(dia).padStart(2, '0')}`]
+                        ? 'con-citas'
+                        : '',
+                      `${mes}-${String(dia).padStart(2, '0')}` === hoy
+                        ? 'hoy'
+                        : '',
+                      `${mes}-${String(dia).padStart(2, '0')}` === diaSel
+                        ? 'sel'
+                        : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    onClick={() =>
+                      setDiaSel(`${mes}-${String(dia).padStart(2, '0')}`)
+                    }
+                  >
+                    {dia}
+                    {conteoPorDia[`${mes}-${String(dia).padStart(2, '0')}`] && (
+                      <span className="punto" />
+                    )}
+                  </button>
+                )
+              )}
+            </div>
+          </section>
+
+          <section className="tarjeta">
+            <h2>{tituloDia}</h2>
+            {citasDelDia.length === 0 ? (
+              <Vacio icono={CalendarOff} texto="Sin citas este día." />
+            ) : (
+              <ul className="lista-servicios">
+                {citasDelDia.map((c) => (
+                  <li key={c.id} className="cita">
+                    <div className="cita-info">
+                      <span className="hora">
+                        {horaLegible(c.inicia_en, negocio.zona_horaria)}
+                      </span>
+                      <span className="cliente">
+                        <User size={13} style={{ verticalAlign: '-1px' }} />{' '}
+                        {c.cliente_nombre}
+                      </span>
+                      <span className="detalle">
+                        {c.res_servicios?.nombre} ·{' '}
+                        <Clock size={12} /> {horaLegible(c.termina_en, negocio.zona_horaria)} ·{' '}
+                        <Phone size={12} /> {c.cliente_telefono}
+                      </span>
+                    </div>
+                    <div className="cita-acciones">
+                      <span className={`estado estado-${c.estado}`}>
+                        {c.estado.replace('_', ' ')}
+                      </span>
+                      {c.estado === 'confirmada' && (
+                        <>
+                          {new Date(c.inicia_en).getTime() <=
+                            new Date(ahora).getTime() && (
+                            <>
+                              <button
+                                className="enlace"
+                                onClick={() => marcarEstado(c, 'completada')}
+                              >
+                                Completada
+                              </button>
+                              <button
+                                className="enlace"
+                                onClick={() => marcarEstado(c, 'no_asistio')}
+                              >
+                                No asistió
+                              </button>
+                            </>
+                          )}
+                          <button
+                            className="enlace peligro"
+                            onClick={() => setCancelando(c)}
+                          >
+                            Cancelar
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </main>
+      <Pie />
 
       {cancelando && (
         <ModalConfirmar
@@ -297,7 +352,7 @@ function Panel() {
           onCerrar={() => setCancelando(null)}
         />
       )}
-    </main>
+    </>
   )
 }
 

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { AlertTriangle, ArrowLeft, Check, Plus, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { tieneAccesoAgendaya } from '../lib/sesion'
 import ModalConfirmar from '../componentes/ModalConfirmar'
+import Topbar from '../componentes/Topbar'
+import Pie from '../componentes/Pie'
 
 const DIAS = [
   'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado',
@@ -171,17 +174,25 @@ function Configuracion() {
   }
 
   return (
-    <main className="pagina pagina-panel">
+    <>
+      <Topbar>
+        <Link className="boton-secundario" to="/panel">
+          <ArrowLeft size={15} /> Panel
+        </Link>
+      </Topbar>
+      <main className="pagina pagina-panel">
       <header className="panel-cabecera">
         <div>
           <h1>Configuración</h1>
-          <p className="subtitulo">
-            <Link to="/panel">← Volver al panel</Link>
-          </p>
+          <p className="subtitulo">Negocio, servicios y horarios</p>
         </div>
       </header>
 
-      {aviso && <p className="aviso-ok">{aviso}</p>}
+      {aviso && (
+        <p className="aviso-ok">
+          <Check size={15} /> {aviso}
+        </p>
+      )}
       {error && <p className="error">{error}</p>}
 
       {/* ---------- Negocio ---------- */}
@@ -219,6 +230,7 @@ function Configuracion() {
               />
               {negocio && formNeg.slug !== negocio.slug && (
                 <span className="aviso-warn">
+                  <AlertTriangle size={14} style={{ flexShrink: 0 }} />
                   Ojo: al cambiar el slug tu link público cambia y los enlaces
                   o QR que ya compartiste dejarán de funcionar.
                 </span>
@@ -346,7 +358,7 @@ function Configuracion() {
                 }
               />
               <button type="submit" className="boton-secundario">
-                + Agregar
+                <Plus size={15} /> Agregar
               </button>
             </form>
           </section>
@@ -378,7 +390,7 @@ function Configuracion() {
                             })
                           }
                         >
-                          ×
+                          <X size={13} />
                         </button>
                       </span>
                     ))
@@ -417,12 +429,14 @@ function Configuracion() {
                 }
               />
               <button type="submit" className="boton-secundario">
-                + Agregar
+                <Plus size={15} /> Agregar
               </button>
             </form>
           </section>
         </>
       )}
+      </main>
+      <Pie />
 
       {borrar && (
         <ModalConfirmar
@@ -434,7 +448,7 @@ function Configuracion() {
           onCerrar={() => setBorrar(null)}
         />
       )}
-    </main>
+    </>
   )
 }
 

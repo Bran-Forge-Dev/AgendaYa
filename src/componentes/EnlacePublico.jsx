@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Check, Copy, Download } from 'lucide-react'
 import QRCode from 'qrcode'
 
 function EnlacePublico({ slug }) {
@@ -29,6 +30,7 @@ function EnlacePublico({ slug }) {
       <div className="enlace-fila">
         <code className="enlace-url">{url}</code>
         <button className="boton-secundario" onClick={copiar}>
+          {copiado ? <Check size={15} /> : <Copy size={15} />}
           {copiado ? '¡Copiado!' : 'Copiar'}
         </button>
       </div>
@@ -36,7 +38,7 @@ function EnlacePublico({ slug }) {
         <div className="qr-bloque">
           <img src={qr} alt={`Código QR de ${url}`} />
           <a className="enlace" href={qr} download={`qr-${slug}.png`}>
-            Descargar QR
+            <Download size={14} /> Descargar QR
           </a>
         </div>
       )}

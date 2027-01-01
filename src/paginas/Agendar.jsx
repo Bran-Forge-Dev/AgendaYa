@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import {
+  ArrowLeft,
+  CalendarDays,
+  Check,
+  Clock,
+  Scissors,
+} from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { fechaHoraEnZona, fechaLegible, horaLegible } from '../lib/tiempo'
+import Topbar from '../componentes/Topbar'
+import Pie from '../componentes/Pie'
+import Vacio from '../componentes/Vacio'
 
 const MENSAJES_ERROR = {
   nombre_invalido: 'Escribe tu nombre completo.',
@@ -14,6 +24,8 @@ const MENSAJES_ERROR = {
   demasiado_rapido: 'Espera un momento antes de reservar de nuevo.',
   limite_citas: 'Ya tienes demasiadas citas activas con este negocio.',
 }
+
+const PASOS = ['Servicio', 'Fecha y hora', 'Tus datos']
 
 function Agendar() {
   const { slug } = useParams()
@@ -41,7 +53,10 @@ function Agendar() {
           setEstado('no_encontrado')
         } else {
           setNegocio(data)
-          const f = fechaHoraEnZona(new Date().toISOString(), data.zona_horaria).fecha
+          const f = fechaHoraEnZona(
+            new Date().toISOString(),
+            data.zona_horaria
+          ).fecha
           setFecha(f)
           setHoy(f)
           setEstado('listo')
@@ -66,8 +81,6 @@ function Agendar() {
     },
     [slug]
   )
-
-
 
   // Disponibilidad en vivo: cualquier cambio en res_ocupacion del
   // negocio refresca los slots visibles.
@@ -141,177 +154,242 @@ function Agendar() {
     )
   }
 
+  const inicial = negocio.nombre.trim()[0]?.toUpperCase() ?? '?'
+
   return (
-    <main className="pagina">
-      <header className="negocio-cabecera">
-        <h1>{negocio.nombre}</h1>
-        <p className="subtitulo">Agenda tu cita en línea, sin crear cuenta.</p>
-      </header>
-
-      {paso < 3 && (
-        <ol className="pasos">
-          <li className={paso === 0 ? 'activo' : ''}>1 · Servicio</li>
-          <li className={paso === 1 ? 'activo' : ''}>2 · Fecha y hora</li>
-          <li className={paso === 2 ? 'activo' : ''}>3 · Tus datos</li>
-        </ol>
-      )}
-
-      {paso === 0 && (
-        <div className="tarjeta">
-          <h2>Elige un servicio</h2>
-          <div className="grid-servicios">
-            {negocio.servicios.map((s) => (
-              <button
-                key={s.id}
-                className="opcion-servicio"
-                onClick={() => {
-                  setServicio(s)
-                  setSlotSel(null)
-                  setPaso(1)
-                  cargarSlots(s.id, fecha)
-                }}
-              >
-                <span className="nombre">{s.nombre}</span>
-                {s.descripcion && (
-                  <span className="descripcion">{s.descripcion}</span>
-                )}
-                <span className="detalle">
-                  {s.duracion_minutos} min · ${Number(s.precio).toFixed(2)}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {paso === 1 && (
-        <div className="tarjeta">
-          <div className="tarjeta-cabecera">
-            <h2>Fecha y hora</h2>
-            <button className="enlace" onClick={() => setPaso(0)}>
-              ← Cambiar servicio
-            </button>
-          </div>
-          <p className="resumen-chip">
-            {servicio.nombre} · {servicio.duracion_minutos} min
+    <>
+      <Topbar />
+      <main className="pagina">
+        <header className="negocio-cabecera">
+          <span className="avatar-negocio">{inicial}</span>
+          <h1>{negocio.nombre}</h1>
+          <p className="subtitulo">
+            Agenda tu cita en línea, sin crear cuenta.
           </p>
+        </header>
 
-          <label className="campo">
-            Fecha
-            <input
-              type="date"
-              value={fecha}
-              min={hoy}
-              onChange={(e) => {
-                setFecha(e.target.value)
-                setSlotSel(null)
-                cargarSlots(servicio.id, e.target.value)
-              }}
-            />
-          </label>
+        {paso < 3 && (
+          <ol className="stepper">
+            {PASOS.map((etiqueta, i) => (
+              <li key={etiqueta} style={{ display: 'contents' }}>
+                <div
+                  className={`paso ${paso === i ? 'activo' : ''} ${paso > i ? 'hecho' : ''}`}
+                >
+                  <span className="paso-circulo">
+                    {paso > i ? <Check size={14} strokeWidth={3} /> : i + 1}
+                  </span>
+                  <span className="paso-etiqueta">{etiqueta}</span>
+                </div>
+                {i < PASOS.length - 1 && (
+                  <span
+                    className={`conector ${paso > i ? 'hecho' : ''}`}
+                    aria-hidden="true"
+                  />
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
 
-          {cargandoSlots ? (
-            <p className="subtitulo">Buscando horarios…</p>
-          ) : slots.length === 0 ? (
-            <p className="subtitulo">
-              No hay horarios libres ese día. Prueba otra fecha.
-            </p>
-          ) : (
-            <div className="slots">
-              {slots.map((slot) => (
+        {paso === 0 && (
+          <div className="tarjeta">
+            <h2>Elige un servicio</h2>
+            <div className="grid-servicios">
+              {negocio.servicios.map((s) => (
                 <button
-                  key={slot.inicia_en}
-                  className="chip-slot"
+                  key={s.id}
+                  className="opcion-servicio"
                   onClick={() => {
-                    setSlotSel(slot)
-                    setPaso(2)
+                    setServicio(s)
+                    setSlotSel(null)
+                    setPaso(1)
+                    cargarSlots(s.id, fecha)
                   }}
                 >
-                  {horaLegible(slot.inicia_en, negocio.zona_horaria)}
+                  <span className="icono">
+                    <Scissors size={20} />
+                  </span>
+                  <span className="info">
+                    <span className="nombre">{s.nombre}</span>
+                    {s.descripcion && (
+                      <span className="descripcion">{s.descripcion}</span>
+                    )}
+                    <span className="meta">
+                      <Clock size={13} /> {s.duracion_minutos} min
+                    </span>
+                  </span>
+                  <span className="precio">
+                    ${Number(s.precio).toFixed(2)}
+                  </span>
                 </button>
               ))}
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
 
-      {paso === 2 && (
-        <div className="tarjeta">
-          <div className="tarjeta-cabecera">
-            <h2>Tus datos</h2>
-            <button className="enlace" onClick={() => setPaso(1)}>
-              ← Elegir otra hora
+        {paso === 1 && (
+          <div className="tarjeta">
+            <div className="tarjeta-cabecera">
+              <h2>Fecha y hora</h2>
+              <button className="enlace" onClick={() => setPaso(0)}>
+                <ArrowLeft size={14} /> Cambiar servicio
+              </button>
+            </div>
+            <p className="resumen-chip">
+              <Scissors size={14} /> {servicio.nombre} ·{' '}
+              {servicio.duracion_minutos} min
+            </p>
+
+            <label className="campo">
+              Fecha
+              <input
+                type="date"
+                value={fecha}
+                min={hoy}
+                onChange={(e) => {
+                  setFecha(e.target.value)
+                  setSlotSel(null)
+                  cargarSlots(servicio.id, e.target.value)
+                }}
+              />
+            </label>
+
+            {cargandoSlots ? (
+              <p className="subtitulo">Buscando horarios…</p>
+            ) : slots.length === 0 ? (
+              <Vacio
+                icono={CalendarDays}
+                texto="No hay horarios libres ese día. Prueba otra fecha."
+              />
+            ) : (
+              <div className="slots">
+                {slots.map((slot) => (
+                  <button
+                    key={slot.inicia_en}
+                    className="chip-slot"
+                    onClick={() => {
+                      setSlotSel(slot)
+                      setPaso(2)
+                    }}
+                  >
+                    {horaLegible(slot.inicia_en, negocio.zona_horaria)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {paso === 2 && (
+          <div className="tarjeta">
+            <div className="tarjeta-cabecera">
+              <h2>Tus datos</h2>
+              <button className="enlace" onClick={() => setPaso(1)}>
+                <ArrowLeft size={14} /> Elegir otra hora
+              </button>
+            </div>
+            <p className="resumen-chip">
+              <CalendarDays size={14} /> {servicio.nombre} ·{' '}
+              {fechaLegible(slotSel.inicia_en, negocio.zona_horaria)} ·{' '}
+              {horaLegible(slotSel.inicia_en, negocio.zona_horaria)}
+            </p>
+
+            <form onSubmit={reservar} className="formulario">
+              <label className="campo">
+                Nombre
+                <input
+                  required
+                  value={form.nombre}
+                  onChange={(e) =>
+                    setForm({ ...form, nombre: e.target.value })
+                  }
+                  placeholder="Tu nombre completo"
+                />
+              </label>
+              <label className="campo">
+                Teléfono
+                <input
+                  required
+                  type="tel"
+                  value={form.telefono}
+                  onChange={(e) =>
+                    setForm({ ...form, telefono: e.target.value })
+                  }
+                  placeholder="81 1234 5678"
+                />
+              </label>
+              <label className="campo">
+                Correo{' '}
+                <span className="opcional">
+                  (opcional, para la confirmación)
+                </span>
+                <input
+                  type="email"
+                  value={form.correo}
+                  onChange={(e) =>
+                    setForm({ ...form, correo: e.target.value })
+                  }
+                  placeholder="tu@correo.com"
+                />
+              </label>
+              {error && <p className="error">{error}</p>}
+              <button type="submit" disabled={enviando}>
+                {enviando ? 'Reservando…' : 'Confirmar cita'}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {paso === 3 && (
+          <div className="tarjeta confirmacion">
+            <div className="palomita">
+              <Check size={26} strokeWidth={3} />
+            </div>
+            <h2>Cita confirmada</h2>
+            <div className="resumen-detalle">
+              <div className="fila">
+                <span className="etiqueta">Negocio</span>
+                <span className="valor">{negocio.nombre}</span>
+              </div>
+              <div className="fila">
+                <span className="etiqueta">Servicio</span>
+                <span className="valor">{servicio.nombre}</span>
+              </div>
+              <div className="fila">
+                <span className="etiqueta">Fecha</span>
+                <span className="valor">
+                  {fechaLegible(slotSel.inicia_en, negocio.zona_horaria)}
+                </span>
+              </div>
+              <div className="fila">
+                <span className="etiqueta">Hora</span>
+                <span className="valor">
+                  {horaLegible(slotSel.inicia_en, negocio.zona_horaria)}
+                </span>
+              </div>
+            </div>
+            <p className="subtitulo">
+              {form.correo
+                ? 'Te enviamos la confirmación y la liga para cancelar a tu correo.'
+                : 'Aparta la fecha. Si necesitas cancelar, contacta al negocio.'}
+            </p>
+            <button
+              className="enlace"
+              style={{ marginTop: '1.25rem' }}
+              onClick={() => {
+                setPaso(0)
+                setServicio(null)
+                setSlotSel(null)
+                setForm({ nombre: '', telefono: '', correo: '' })
+              }}
+            >
+              Agendar otra cita
             </button>
           </div>
-          <p className="resumen-chip">
-            {servicio.nombre} · {fechaLegible(slotSel.inicia_en, negocio.zona_horaria)}{' '}
-            · {horaLegible(slotSel.inicia_en, negocio.zona_horaria)}
-          </p>
-
-          <form onSubmit={reservar} className="formulario">
-            <label className="campo">
-              Nombre
-              <input
-                required
-                value={form.nombre}
-                onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-                placeholder="Tu nombre completo"
-              />
-            </label>
-            <label className="campo">
-              Teléfono
-              <input
-                required
-                type="tel"
-                value={form.telefono}
-                onChange={(e) => setForm({ ...form, telefono: e.target.value })}
-                placeholder="81 1234 5678"
-              />
-            </label>
-            <label className="campo">
-              Correo <span className="opcional">(opcional, para la confirmación)</span>
-              <input
-                type="email"
-                value={form.correo}
-                onChange={(e) => setForm({ ...form, correo: e.target.value })}
-                placeholder="tu@correo.com"
-              />
-            </label>
-            {error && <p className="error">{error}</p>}
-            <button type="submit" disabled={enviando}>
-              {enviando ? 'Reservando…' : 'Confirmar cita'}
-            </button>
-          </form>
-        </div>
-      )}
-
-      {paso === 3 && (
-        <div className="tarjeta confirmacion">
-          <div className="palomita">✓</div>
-          <h2>Cita confirmada</h2>
-          <p className="resumen-chip">
-            {servicio.nombre} · {fechaLegible(slotSel.inicia_en, negocio.zona_horaria)}{' '}
-            · {horaLegible(slotSel.inicia_en, negocio.zona_horaria)}
-          </p>
-          <p className="subtitulo">
-            {form.correo
-              ? 'Te enviamos la confirmación y la liga para cancelar a tu correo.'
-              : 'Aparta la fecha. Si necesitas cancelar, contacta al negocio.'}
-          </p>
-          <button
-            className="enlace"
-            onClick={() => {
-              setPaso(0)
-              setServicio(null)
-              setSlotSel(null)
-              setForm({ nombre: '', telefono: '', correo: '' })
-            }}
-          >
-            Agendar otra cita
-          </button>
-        </div>
-      )}
-    </main>
+        )}
+      </main>
+      <Pie />
+    </>
   )
 }
 
