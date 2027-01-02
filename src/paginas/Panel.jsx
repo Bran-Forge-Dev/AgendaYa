@@ -85,7 +85,8 @@ function Panel() {
         return
       }
       if (!negocios?.length) {
-        navegar('/panel/configuracion')
+        // Admin sin negocio propio va a su consola, no al onboarding.
+        navegar(esAdminAgendaya(user) ? '/admin' : '/panel/configuracion')
         return
       }
 
