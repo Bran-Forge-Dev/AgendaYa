@@ -7,3 +7,9 @@ export function tieneAccesoAgendaya(user) {
   const apps = user?.app_metadata?.apps
   return Array.isArray(apps) && apps.includes('agendaya')
 }
+
+// Admin de la plataforma: tag 'agendaya' + admin:true en app_metadata
+// (se activa por SQL; el cliente no se lo puede auto-asignar).
+export function esAdminAgendaya(user) {
+  return tieneAccesoAgendaya(user) && user?.app_metadata?.admin === true
+}

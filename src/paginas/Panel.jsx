@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  AlertTriangle,
   CalendarDays,
   CalendarOff,
   Check,
@@ -9,10 +10,11 @@ import {
   Clock,
   Phone,
   Settings,
+  ShieldCheck,
   User,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { tieneAccesoAgendaya } from '../lib/sesion'
+import { tieneAccesoAgendaya, esAdminAgendaya } from '../lib/sesion'
 import { fechaHoraEnZona, horaLegible } from '../lib/tiempo'
 import ModalConfirmar from '../componentes/ModalConfirmar'
 import EnlacePublico from '../componentes/EnlacePublico'
@@ -170,6 +172,11 @@ function Panel() {
   return (
     <>
       <Topbar>
+        {esAdminAgendaya(usuario) && (
+          <Link className="boton-secundario" to="/admin">
+            <ShieldCheck size={15} /> Admin
+          </Link>
+        )}
         <Link className="boton-secundario" to="/panel/configuracion">
           <Settings size={15} /> Configuración
         </Link>
@@ -186,6 +193,16 @@ function Panel() {
             </p>
           </div>
         </header>
+
+        {(!negocio.activo ||
+          (negocio.plan_vence && negocio.plan_vence < hoy)) && (
+          <p className="aviso-warn aviso-banner">
+            <AlertTriangle size={15} />
+            {!negocio.activo
+              ? 'Tu cuenta está suspendida — tu página pública no recibe reservas. Contacta a soporte.'
+              : 'Tu plan venció — tu página pública ya no recibe reservas nuevas. Contacta a soporte para renovar.'}
+          </p>
+        )}
 
         <div className="stats">
           <div className="stat">

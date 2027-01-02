@@ -67,6 +67,18 @@ entre dos clientes la resuelve Postgres, no la UI.
 Anti-spam público en `res_crear_cita_publica`: enfriamiento 1 min por
 teléfono + máx. 5 citas futuras activas por teléfono/negocio.
 
+## Suscripciones y admin
+
+`res_negocios.activo` (kill switch) + `res_negocios.plan_vence` (date):
+las RPCs públicas exigen `res_negocio_operando()` — el plan se
+auto-bloquea al vencer sin cron. Citas agendadas, cancelación pública y
+recordatorios NO se tocan. El dueño ve un aviso en `/panel`.
+
+Rol admin: `app_metadata.admin = true` sobre un usuario con tag
+`agendaya` → `res_es_admin_agendaya()` habilita
+`res_admin_negocios`/`res_admin_actualizar_negocio` y la página `/admin`
+(frontend: `esAdminAgendaya()` en `src/lib/sesion.js`).
+
 ## Comandos
 
 ```bash

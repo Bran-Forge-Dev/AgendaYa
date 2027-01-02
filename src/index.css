@@ -1399,3 +1399,105 @@ a.boton-secundario:hover,
   width: 100%;
   padding: 0.7rem 1rem;
 }
+
+/* ---------- Admin: tabla de suscripciones ---------- */
+
+.aviso-banner {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
+  align-items: center;
+}
+
+.tabla-admin-cont {
+  overflow-x: auto;
+}
+
+.tabla-admin {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabla-admin th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-suave);
+  padding: 0 0.75rem 0.6rem;
+  border-bottom: 2px solid var(--borde);
+}
+
+.tabla-admin td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: middle;
+}
+
+.tabla-admin tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla-admin input[type='date'] {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.fila-inactiva td {
+  opacity: 0.55;
+}
+
+.fila-inactiva .td-acciones,
+.fila-inactiva input {
+  opacity: 1;
+}
+
+.td-muted {
+  color: var(--texto-suave);
+}
+
+.td-centro {
+  text-align: center;
+  font-weight: 600;
+}
+
+.td-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.tabla-nota {
+  margin-top: 0.9rem;
+  font-size: 0.78rem;
+}
+
+.estado-vigente {
+  background: var(--ok-suave);
+  color: var(--ok);
+}
+
+.estado-vencido {
+  background: var(--warn-suave);
+  color: var(--warn);
+}
+
+.estado-suspendido {
+  background: var(--error-suave);
+  color: var(--error);
+}
+
+.estado-sin_plan {
+  background: var(--borde);
+  color: var(--texto-suave);
+}

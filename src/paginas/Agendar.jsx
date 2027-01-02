@@ -17,6 +17,7 @@ const MENSAJES_ERROR = {
   nombre_invalido: 'Escribe tu nombre completo.',
   telefono_invalido: 'Revisa tu número de teléfono.',
   correo_invalido: 'Revisa tu correo electrónico.',
+  negocio_inactivo: 'Este negocio no está disponible por ahora.',
   servicio_no_disponible: 'Ese servicio ya no está disponible.',
   horario_pasado: 'Ese horario ya pasó, elige otro.',
   fuera_de_horario: 'Ese horario está fuera del horario laboral.',
